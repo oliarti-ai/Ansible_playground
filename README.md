@@ -14,7 +14,7 @@ Controller Ansible działa w kontenerze Dockera, bo Ansible nie działa natywnie
 │   ├── collections/requirements.yml  # potrzebne kolekcje
 │   ├── inventories/dev/
 │   │   ├── hosts.yml                 # hosty i grupy
-│   │   └── group_vars/               # zmienne dla grup (all, webservers)
+│   │   └── group_vars/all.yml        # zmienne dla wszystkich hostów
 │   ├── playbooks/
 │   │   ├── ping.yml                  # test połączenia
 │   │   └── site.yml                  # główny playbook
@@ -30,7 +30,7 @@ Controller Ansible działa w kontenerze Dockera, bo Ansible nie działa natywnie
         └── entrypoint.sh             # kopiuje klucze SSH z chmod 600
 ```
 
-Jak to się łączy: `site.yml` uruchamia rolę `common` na hostach z `hosts.yml`. Rola bierze wartości z `defaults`, a `group_vars` je nadpisują (np. `webservers` dostaje dodatkowo nginx).
+Jak to się łączy: `site.yml` uruchamia rolę `common` na hostach z `hosts.yml`. Rola bierze wartości z `defaults`, a `group_vars` je nadpisują (np. strefa czasowa). Nowe VM-ki tworzy `azure_vm.yml`, a ich publiczne IP dopisujesz do `hosts.yml`.
 
 ## Użycie (PowerShell, z katalogu `docker/`)
 

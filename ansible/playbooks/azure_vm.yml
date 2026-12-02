@@ -1,8 +1,9 @@
 ---
-# Tworzy 1 VM Ubuntu w Azure razem z siecią. Uruchamiany lokalnie w kontenerze (API Azure, bez SSH).
+# Tworzy VM-ki Ubuntu w Azure razem ze wspólną siecią. Uruchamiany lokalnie w kontenerze (API Azure, bez SSH).
 # Wymaga wcześniejszego: az login --use-device-code
 #   ansible-playbook playbooks/azure_vm.yml
-- name: Utworz VM w Azure
+# Nowa VM = dopisz nazwę do listy vms i wygeneruj klucz ~/.ssh/<nazwa> (ssh-keygen -t ed25519).
+- name: Utworz VM-ki w Azure
   hosts: localhost
   connection: local
   gather_facts: false
@@ -10,11 +11,11 @@
   vars:
     location: denmarkeast
     resource_group: rg-ansible-playground-dev
-    vm_name: vm-ansible-01
     vm_size: Standard_B2s
     admin_user: grzeskor
-    # Klucz nazwany jak VM (wygenerowany na Windowsie w C:\Users\<user>\.ssh)
-    ssh_public_key: "{{ lookup('ansible.builtin.file', '~/.ssh/' + vm_name + '.pub') }}"
+    vms:
+      - vm-ansible-01
+      - vm-ansible-02
 
   tasks:
     - name: Ustal moje publiczne IP (tylko z niego bedzie dostep SSH)
@@ -55,45 +56,53 @@
             priority: 100
             direction: Inbound
 
-    - name: Publiczny adres IP
+    # Poniższe taski wykonują się raz dla każdej VM z listy vms (loop, item = nazwa VM)
+    - name: Publiczne adresy IP
       azure.azcollection.azure_rm_publicipaddress:
         resource_group: "{{ resource_group }}"
-        name: "pip-{{ vm_name }}"
+        name: "pip-{{ item }}"
         sku: standard
         allocation_method: static
-      register: public_ip
+      loop: "{{ vms }}"
+      register: public_ips
 
-    - name: Karta sieciowa
+    - name: Karty sieciowe
       azure.azcollection.azure_rm_networkinterface:
         resource_group: "{{ resource_group }}"
-        name: "nic-{{ vm_name }}"
+        name: "nic-{{ item }}"
         virtual_network: vnet-ansible-playground-dev
         subnet_name: snet-default
         security_group: nsg-ansible-playground-dev
         ip_configurations:
           - name: ipconfig1
-            public_ip_address_name: "pip-{{ vm_name }}"
+            public_ip_address_name: "pip-{{ item }}"
             primary: true
+      loop: "{{ vms }}"
 
-    - name: Maszyna wirtualna
+    - name: Maszyny wirtualne
       azure.azcollection.azure_rm_virtualmachine:
         resource_group: "{{ resource_group }}"
-        name: "{{ vm_name }}"
+        name: "{{ item }}"
         vm_size: "{{ vm_size }}"
         admin_username: "{{ admin_user }}"
         ssh_password_enabled: false
         ssh_public_keys:
           - path: "/home/{{ admin_user }}/.ssh/authorized_keys"
-            key_data: "{{ ssh_public_key }}"
+            # Klucz nazwany jak VM (wygenerowany na Windowsie w C:\Users\<user>\.ssh)
+            key_data: "{{ lookup('ansible.builtin.file', '~/.ssh/' + item + '.pub') }}"
         network_interface_names:
-          - "nic-{{ vm_name }}"
+          - "nic-{{ item }}"
         managed_disk_type: Standard_LRS
         image:
           offer: ubuntu-24_04-lts
           publisher: Canonical
           sku: server
           version: latest
+      loop: "{{ vms }}"
 
-    - name: Pokaz publiczne IP VM
+    - name: Pokaz publiczne IP VM-ek (do wpisania w inventories/dev/hosts.yml)
       ansible.builtin.debug:
-        msg: "{{ vm_name }}: ssh {{ admin_user }}@{{ public_ip.state.ip_address }}"
+        msg: "{{ item.item }}: {{ item.state.ip_address | default('-') }}"
+      loop: "{{ public_ips.results }}"
+      loop_control:
+        label: "{{ item.item }}"
