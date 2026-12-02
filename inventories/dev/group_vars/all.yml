@@ -2,8 +2,10 @@
 # Zmienne dla WSZYSTKICH hostów w środowisku dev.
 # group_vars/host_vars leżą obok inventory, więc każde środowisko ma własne wartości.
 env_name: dev
-ansible_user: azureuser
-ansible_ssh_private_key_file: ~/.ssh/id_rsa_azure
+# Użytkownik admin na VM-kach (ten sam, którego podajesz przy tworzeniu VM w Azure)
+ansible_user: grzeskor
+# Klucz prywatny w ~/.ssh (w WSL). Inny klucz dla konkretnego hosta -> nadpisz w host_vars/<host>.yml
+ansible_ssh_private_key_file: ~/.ssh/id_rsa
 
 # Nadpisanie domyślnych wartości roli common (roles/common/defaults/main.yml)
 common_timezone: Europe/Warsaw

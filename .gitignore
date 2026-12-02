@@ -13,6 +13,10 @@ collections/ansible_collections/
 .azure/
 credentials*
 
+# Edytory / IDE (Visual Studio, VS Code)
+.vs/
+.vscode/
+
 # Python / virtualenv
 .venv/
 __pycache__/
