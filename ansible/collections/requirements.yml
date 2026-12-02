@@ -1,0 +1,5 @@
+---
+# Kolekcje instalowane w obrazie Dockera (docker compose build)
+collections:
+  - name: azure.azcollection
+  - name: community.general

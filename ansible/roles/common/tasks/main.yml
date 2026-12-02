@@ -1,0 +1,15 @@
+---
+- name: Zainstaluj pakiety
+  ansible.builtin.apt:
+    name: "{{ common_packages }}"
+    update_cache: true
+
+- name: Ustaw strefe czasowa
+  community.general.timezone:
+    name: "{{ common_timezone }}"
+
+- name: Wgraj MOTD z szablonu
+  ansible.builtin.template:
+    src: motd.j2
+    dest: /etc/motd
+    mode: "0644"

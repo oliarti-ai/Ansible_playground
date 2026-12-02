@@ -1,3 +1,0 @@
----
-# Zmienne tylko dla hosta web01 (najwyższy priorytet spośród plików inventory).
-common_motd_note: "Testowy web serwer - mozna psuc :)"

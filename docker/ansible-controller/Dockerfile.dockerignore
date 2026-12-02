@@ -1,0 +1,4 @@
+# Kontekst buildu to katalog główny repo. Do buildu trafiają tylko te dwa pliki.
+*
+!docker/ansible-controller/entrypoint.sh
+!ansible/collections/requirements.yml

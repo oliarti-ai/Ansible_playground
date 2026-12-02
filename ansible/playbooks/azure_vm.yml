@@ -1,0 +1,99 @@
+---
+# Tworzy 1 VM Ubuntu w Azure razem z siecią. Uruchamiany lokalnie w kontenerze (API Azure, bez SSH).
+# Wymaga wcześniejszego: az login --use-device-code
+#   ansible-playbook playbooks/azure_vm.yml
+- name: Utworz VM w Azure
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    location: denmarkeast
+    resource_group: rg-ansible-playground-dev
+    vm_name: vm-ansible-01
+    vm_size: Standard_B2s
+    admin_user: grzeskor
+    # Klucz nazwany jak VM (wygenerowany na Windowsie w C:\Users\<user>\.ssh)
+    ssh_public_key: "{{ lookup('ansible.builtin.file', '~/.ssh/' + vm_name + '.pub') }}"
+
+  tasks:
+    - name: Ustal moje publiczne IP (tylko z niego bedzie dostep SSH)
+      ansible.builtin.uri:
+        url: https://api.ipify.org
+        return_content: true
+      check_mode: false  # odczyt, więc wykonuj też przy --check
+      register: my_ip
+
+    - name: Resource group
+      azure.azcollection.azure_rm_resourcegroup:
+        name: "{{ resource_group }}"
+        location: "{{ location }}"
+
+    - name: Siec wirtualna
+      azure.azcollection.azure_rm_virtualnetwork:
+        resource_group: "{{ resource_group }}"
+        name: vnet-ansible-playground-dev
+        address_prefixes: 10.10.0.0/16
+
+    - name: Podsiec
+      azure.azcollection.azure_rm_subnet:
+        resource_group: "{{ resource_group }}"
+        virtual_network_name: vnet-ansible-playground-dev
+        name: snet-default
+        address_prefix: 10.10.1.0/24
+
+    - name: NSG - SSH tylko z mojego IP
+      azure.azcollection.azure_rm_securitygroup:
+        resource_group: "{{ resource_group }}"
+        name: nsg-ansible-playground-dev
+        rules:
+          - name: allow-ssh-from-my-ip
+            protocol: Tcp
+            destination_port_range: 22
+            source_address_prefix: "{{ my_ip.content | trim }}/32"
+            access: Allow
+            priority: 100
+            direction: Inbound
+
+    - name: Publiczny adres IP
+      azure.azcollection.azure_rm_publicipaddress:
+        resource_group: "{{ resource_group }}"
+        name: "pip-{{ vm_name }}"
+        sku: standard
+        allocation_method: static
+      register: public_ip
+
+    - name: Karta sieciowa
+      azure.azcollection.azure_rm_networkinterface:
+        resource_group: "{{ resource_group }}"
+        name: "nic-{{ vm_name }}"
+        virtual_network: vnet-ansible-playground-dev
+        subnet_name: snet-default
+        security_group: nsg-ansible-playground-dev
+        ip_configurations:
+          - name: ipconfig1
+            public_ip_address_name: "pip-{{ vm_name }}"
+            primary: true
+
+    - name: Maszyna wirtualna
+      azure.azcollection.azure_rm_virtualmachine:
+        resource_group: "{{ resource_group }}"
+        name: "{{ vm_name }}"
+        vm_size: "{{ vm_size }}"
+        admin_username: "{{ admin_user }}"
+        ssh_password_enabled: false
+        ssh_public_keys:
+          - path: "/home/{{ admin_user }}/.ssh/authorized_keys"
+            key_data: "{{ ssh_public_key }}"
+        network_interface_names:
+          - "nic-{{ vm_name }}"
+        managed_disk_type: Standard_LRS
+        image:
+          offer: ubuntu-24_04-lts
+          publisher: Canonical
+          sku: server
+          version: latest
+
+    - name: Pokaz publiczne IP VM
+      ansible.builtin.debug:
+        msg: "{{ vm_name }}: ssh {{ admin_user }}@{{ public_ip.state.ip_address }}"

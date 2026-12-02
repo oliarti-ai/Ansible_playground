@@ -1,0 +1,6 @@
+---
+# Domyślne wartości roli - nadpisujesz je w group_vars
+common_timezone: UTC
+common_packages:
+  - curl
+  - vim

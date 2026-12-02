@@ -1,0 +1,33 @@
+# Controller Ansible w Dockerze. Uruchamiaj z katalogu docker/:
+#
+#   docker compose build                                         # zbuduj obraz
+#   docker compose run --rm ansible                              # interaktywny bash w kontenerze
+#   docker compose run --rm ansible ansible-playbook playbooks/ping.yml
+#   docker compose run --rm ansible az login --use-device-code   # jednorazowo, sesja zostaje w wolumenie
+name: ansible-playground
+
+services:
+  ansible:
+    build:
+      context: ..                                     # katalog główny repo
+      dockerfile: docker/ansible-controller/Dockerfile
+    image: ansible-controller:local
+    working_dir: /work
+    stdin_open: true
+    tty: true
+    volumes:
+      # Katalog ansible/ z repo (edytujesz w Visual Studio, uruchamiasz w kontenerze)
+      - ../ansible:/work
+      # Klucze SSH z Windowsa, tylko do odczytu (entrypoint kopiuje je z chmod 600)
+      - ${USERPROFILE:-~}/.ssh:/mnt/ssh:ro
+      # Sesja az login przetrwa usunięcie kontenera
+      - azure-cli:/home/ansible/.azure
+    environment:
+      # Dane Service Principal (opcjonalnie, zamiast az login) - z pliku docker/.env (ignorowany przez git)
+      - AZURE_SUBSCRIPTION_ID
+      - AZURE_CLIENT_ID
+      - AZURE_SECRET
+      - AZURE_TENANT
+
+volumes:
+  azure-cli:

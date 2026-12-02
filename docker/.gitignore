@@ -1,0 +1,2 @@
+# Dane Service Principal Azure dla docker compose (AZURE_CLIENT_ID, AZURE_SECRET...)
+.env

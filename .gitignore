@@ -1,22 +1,15 @@
-# Kolekcje instalowane przez ansible-galaxy (odtwarzalne z collections/requirements.yml)
-collections/ansible_collections/
-
-# Cache faktów i pliki tymczasowe
-.ansible_cache/
-.ansible/
-*.retry
-
-# Sekrety - nigdy do repo (Vault password, klucze, dane logowania Azure)
-.vault_pass*
-*.pem
-*.key
-.azure/
-credentials*
+# Ogólne reguły dla całego repo. Reguły specyficzne są w ansible/.gitignore i docker/.gitignore.
 
 # Edytory / IDE (Visual Studio, VS Code)
 .vs/
 .vscode/
 
-# Python / virtualenv
-.venv/
-__pycache__/
+# Sekrety - nigdy do repo
+.env
+*.pem
+*.key
+credentials*
+
+# System
+Thumbs.db
+.DS_Store

@@ -1,0 +1,7 @@
+---
+- name: Test polaczenia
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Ping (SSH + Python na hoście)
+      ansible.builtin.ping:

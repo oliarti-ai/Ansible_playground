@@ -1,0 +1,6 @@
+---
+- name: Bazowa konfiguracja serwerow
+  hosts: all
+  become: true
+  roles:
+    - common

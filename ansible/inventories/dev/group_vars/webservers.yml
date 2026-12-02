@@ -1,0 +1,6 @@
+---
+# Zmienne tylko dla grupy webservers (nadpisują domyślne z roli)
+common_packages:
+  - curl
+  - vim
+  - nginx
