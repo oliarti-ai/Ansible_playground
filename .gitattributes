@@ -1,0 +1,2 @@
+# Wymuś końce linii LF - pliki trafiają na Linuxa (WSL i VM-ki), CRLF psuje skrypty i szablony.
+* text=auto eol=lf

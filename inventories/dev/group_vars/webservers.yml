@@ -1,0 +1,7 @@
+---
+# Zmienne tylko dla grupy "webservers".
+http_port: 80
+common_extra_packages:
+  - htop
+  - jq
+  - nginx

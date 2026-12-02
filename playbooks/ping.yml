@@ -1,0 +1,8 @@
+---
+# Pierwszy test łączności: ansible-playbook playbooks/ping.yml
+- name: Sprawdz polaczenie z hostami
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Ping (moduł ansible, nie ICMP - sprawdza SSH + Pythona)
+      ansible.builtin.ping:

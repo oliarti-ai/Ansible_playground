@@ -1,0 +1,6 @@
+---
+# HANDLERS - uruchamiane tylko gdy task z "notify" coś zmienił (changed), raz na koniec play.
+- name: Restart ssh
+  ansible.builtin.service:
+    name: ssh
+    state: restarted

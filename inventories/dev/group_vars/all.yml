@@ -1,0 +1,16 @@
+---
+# Zmienne dla WSZYSTKICH hostów w środowisku dev.
+# group_vars/host_vars leżą obok inventory, więc każde środowisko ma własne wartości.
+env_name: dev
+ansible_user: azureuser
+ansible_ssh_private_key_file: ~/.ssh/id_rsa_azure
+
+# Nadpisanie domyślnych wartości roli common (roles/common/defaults/main.yml)
+common_timezone: Europe/Warsaw
+common_extra_packages:
+  - htop
+  - jq
+
+# Sekrety trzymaj w pliku zaszyfrowanym ansible-vault. Wzorzec: zamień ten plik na katalog
+# group_vars/all/ z plikami vars.yml (jawne) i vault.yml (zaszyfrowane):
+#   ansible-vault create inventories/dev/group_vars/all/vault.yml

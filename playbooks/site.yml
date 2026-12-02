@@ -1,0 +1,12 @@
+---
+# Główny playbook - konfiguruje całe środowisko.
+#   ansible-playbook playbooks/site.yml                 # dev (domyślne inventory)
+#   ansible-playbook playbooks/site.yml --check --diff  # dry-run z pokazaniem zmian
+#   ansible-playbook playbooks/site.yml --limit web01   # tylko jeden host
+#   ansible-playbook playbooks/site.yml --tags packages # tylko wybrane taski
+- name: Bazowa konfiguracja wszystkich serwerow
+  hosts: all
+  become: true
+  roles:
+    - role: common
+      tags: [common]

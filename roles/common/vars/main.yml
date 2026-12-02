@@ -1,0 +1,8 @@
+---
+# VARS - wysoki priorytet, wewnętrzne stałe roli (nie do nadpisywania w inventory).
+common_base_packages:
+  - curl
+  - vim
+  - git
+  - unzip
+  - ca-certificates

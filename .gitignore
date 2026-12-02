@@ -1,0 +1,18 @@
+# Kolekcje instalowane przez ansible-galaxy (odtwarzalne z collections/requirements.yml)
+collections/ansible_collections/
+
+# Cache faktów i pliki tymczasowe
+.ansible_cache/
+.ansible/
+*.retry
+
+# Sekrety - nigdy do repo (Vault password, klucze, dane logowania Azure)
+.vault_pass*
+*.pem
+*.key
+.azure/
+credentials*
+
+# Python / virtualenv
+.venv/
+__pycache__/
